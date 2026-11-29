@@ -1,0 +1,24 @@
+Fitur,Koefisien (beta),Odds ratio (e^beta)
+current_balance,-8.131,0.000
+average_monthly_balance_prevQ,6.317,553.634
+current_month_balance,1.601,4.959
+occupation_company,-1.223,0.294
+previous_month_balance,-1.144,0.319
+previous_month_end_balance,0.967,2.629
+current_month_debit,0.648,1.912
+current_month_credit,-0.597,0.551
+gender_Unknown,0.529,1.698
+previous_month_debit,0.445,1.560
+previous_month_credit,-0.358,0.699
+occupation_self_employed,0.354,1.424
+average_monthly_balance_prevQ2,-0.336,0.715
+days_since_last_transaction,-0.304,0.738
+occupation_retired,0.141,1.151
+age,-0.137,0.872
+gender_Male,0.099,1.105
+occupation_salaried,0.078,1.081
+customer_nw_category,0.051,1.052
+occupation_student,0.048,1.049
+vintage,-0.010,0.990
+dependents,0.008,1.009
+city,-0.007,0.993

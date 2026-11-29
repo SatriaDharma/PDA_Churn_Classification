@@ -1,0 +1,5 @@
+Skenario,F1-score data latih,F1-score data uji,Selisih,Indikasi overfitting
+S1 - Logistic Regression tanpa SMOTE,0.132,0.104,0.028,Tidak
+S2 - Logistic Regression dengan SMOTE,0.453,0.463,-0.010,Tidak
+S3 - Random Forest tanpa SMOTE,1.000,0.535,0.465,Ya
+S4 - Random Forest dengan SMOTE,1.000,0.577,0.423,Ya
