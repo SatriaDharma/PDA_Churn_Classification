@@ -2,11 +2,9 @@
 Preprocessing dataset Bank Customer Churn (Kaggle, churn_prediction.csv).
 https://www.kaggle.com/datasets/pentakrishnakishore/bank-customer-churn-data
 
-Data dibagi 80:20 lebih dulu, lalu semua nilai yang dipelajari (pengisi missing
-value, tanggal referensi, scaler) dihitung dari data latih saja. Data latih
-disimpan dalam dua versi, tanpa SMOTE dan dengan SMOTE. Data uji tidak di-SMOTE.
-
-Butuh: pip install pandas numpy scikit-learn
+Data dibagi 80:20 dulu, lalu nilai imputasi, tanggal referensi, dan scaler
+dihitung dari data latih saja. Data latih disimpan dalam dua versi (tanpa dan
+dengan SMOTE), sedangkan data uji tidak di-SMOTE.
 """
 
 import json
@@ -22,19 +20,18 @@ RANDOM_STATE = 42
 TEST_SIZE = 0.2
 SMOTE_K_NEIGHBORS = 5
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "Dataset"
+DATA_DIR = Path(__file__).resolve().parent / "Dataset"
 RAW_FILE = DATA_DIR / "churn_prediction.csv"
 
 KOLOM_KATEGORIKAL = ["gender", "occupation"]
 KOLOM_HAPUS = ["customer_id", "branch_code", "last_transaction"]
 
 
+# nilai pengisi dan tanggal referensi, dihitung dari data latih
 def fit_preprocessing(X_train_raw):
-    """Hitung nilai pengisi dan tanggal referensi dari data latih."""
     last_trx = pd.to_datetime(X_train_raw["last_transaction"], errors="coerce")
-    reference_date = last_trx.max()
-    max_days = (reference_date - last_trx).dt.days.max()
+    tanggal_terakhir = last_trx.max()
+    max_days = (tanggal_terakhir - last_trx).dt.days.max()
 
     return {
         "fill_values": {
@@ -44,40 +41,36 @@ def fit_preprocessing(X_train_raw):
             # city berisi kode kota, jadi pakai modus
             "city": float(X_train_raw["city"].mode()[0]),
         },
-        "reference_date": reference_date.strftime("%Y-%m-%d"),
+        "reference_date": tanggal_terakhir.strftime("%Y-%m-%d"),
         "fill_days_no_transaction": int(max_days + 30),
     }
 
 
+# imputasi, fitur hari sejak transaksi terakhir, one hot, lalu hapus kolom
 def transform_preprocessing(X_raw, params, feature_columns=None):
-    """Isi missing value, buat fitur hari sejak transaksi terakhir, one hot, dan hapus kolom."""
-    X = X_raw.copy()
+    X = X_raw.fillna(value=params["fill_values"])
 
-    X = X.fillna(value=params["fill_values"])
-
-    # "NaT" berarti nasabah tidak bertransaksi selama periode pengamatan
+    # NaT = nasabah tidak bertransaksi selama periode pengamatan
     last_trx = pd.to_datetime(X["last_transaction"], errors="coerce")
-    reference_date = pd.Timestamp(params["reference_date"])
     X["days_since_last_transaction"] = (
-        (reference_date - last_trx).dt.days.fillna(params["fill_days_no_transaction"])
+        (pd.Timestamp(params["reference_date"]) - last_trx).dt.days.fillna(params["fill_days_no_transaction"])
     )
 
     X = pd.get_dummies(X, columns=KOLOM_KATEGORIKAL, drop_first=True, dtype=int)
     X = X.drop(columns=KOLOM_HAPUS)
 
-    # Untuk data uji: samakan urutan kolom dengan data latih,
-    # kategori yang tidak muncul diisi 0
+    # untuk data uji atau data baru: kolomnya disamakan dengan data latih
     if feature_columns is not None:
         X = X.reindex(columns=feature_columns, fill_value=0)
-
     return X
 
 
-def cari_k_tetangga(X_min, k, batch=1000):
-    """Indeks k tetangga terdekat (Euclidean) untuk setiap baris X_min."""
+# cari k tetangga terdekat (jarak Euclidean) untuk tiap data churn
+def cari_k_tetangga(X_min, k):
+    batch = 1000
     sq = (X_min ** 2).sum(axis=1)
     tetangga = np.empty((len(X_min), k), dtype=int)
-    # dihitung per batch supaya matriks jaraknya tidak terlalu besar
+    # dihitung per 1000 baris biar memorinya tidak penuh
     for awal in range(0, len(X_min), batch):
         blok = X_min[awal:awal + batch]
         jarak = sq[awal:awal + batch, None] + sq[None, :] - 2 * blok @ X_min.T
@@ -87,13 +80,9 @@ def cari_k_tetangga(X_min, k, batch=1000):
     return tetangga
 
 
-def smote_manual(X, y, k=SMOTE_K_NEIGHBORS, random_state=RANDOM_STATE, kolom_biner=()):
-    """SMOTE (Chawla dkk., 2002) sampai jumlah kelas minoritas sama dengan mayoritas.
-
-    Data baru dibuat di antara satu data minoritas acak dan salah satu dari k
-    tetangga terdekatnya: x_baru = x + gap * (x_nn - x), dengan gap acak 0 sampai 1.
-    """
-    rng = np.random.default_rng(random_state)
+# data baru = x + gap * (x_tetangga - x), gap acak antara 0 dan 1
+def smote_manual(X, y, k=5):
+    rng = np.random.default_rng(RANDOM_STATE)
     kelas, jumlah = np.unique(y, return_counts=True)
     kelas_min = kelas[np.argmin(jumlah)]
     n_baru = jumlah.max() - jumlah.min()
@@ -108,7 +97,7 @@ def smote_manual(X, y, k=SMOTE_K_NEIGHBORS, random_state=RANDOM_STATE, kolom_bin
 
     X_sintetis = pd.DataFrame(X_sintetis, columns=X.columns)
     # kolom dummy dibulatkan lagi supaya tetap 0 atau 1
-    for kol in kolom_biner:
+    for kol in kolom_dummy:
         X_sintetis[kol] = X_sintetis[kol].round().astype(int)
 
     X_res = pd.concat([X.reset_index(drop=True), X_sintetis], ignore_index=True)
@@ -119,36 +108,21 @@ def smote_manual(X, y, k=SMOTE_K_NEIGHBORS, random_state=RANDOM_STATE, kolom_bin
     return X_res, y_res
 
 
-def terapkan_smote(X_train, y_train, gunakan_smote, kolom_biner=()):
-    print("\nDistribusi kelas data latih sebelum SMOTE:")
-    print(y_train.value_counts())
-
-    if not gunakan_smote:
-        return X_train, y_train
-
-    X_res, y_res = smote_manual(X_train, y_train, kolom_biner=kolom_biner)
-
-    print("\nDistribusi kelas data latih setelah SMOTE:")
-    print(y_res.value_counts())
-    return X_res, y_res
-
-
-# Load data dan cek singkat
+# Load data
 
 df = pd.read_csv(RAW_FILE)
 print("Jumlah baris dan kolom awal:", df.shape)
-
 print("\nDistribusi kelas churn (%):")
 print(df["churn"].value_counts(normalize=True) * 100)
 
+missing = df.isnull().sum()
 print("\nJumlah missing value per kolom:")
-print(df.isnull().sum()[df.isnull().sum() > 0])
+print(missing[missing > 0])
 print("Jumlah last_transaction bernilai NaT:", (df["last_transaction"] == "NaT").sum())
+print("Jumlah baris duplikat:", df.duplicated().sum())
 
-print("\nJumlah baris duplikat:", df.duplicated().sum())
 
-
-# Bagi data latih dan data uji
+# Split data latih dan data uji
 
 X_raw = df.drop(columns=["churn"])
 y = df["churn"]
@@ -160,7 +134,7 @@ print("\nJumlah data latih:", len(X_train_raw))
 print("Jumlah data uji:", len(X_test_raw))
 
 
-# Missing value, rekayasa fitur, encoding, dan hapus kolom
+# Imputasi, fitur hari, one hot encoding, dan hapus atribut
 
 params = fit_preprocessing(X_train_raw)
 X_train = transform_preprocessing(X_train_raw, params)
@@ -169,13 +143,15 @@ X_test = transform_preprocessing(X_test_raw, params, feature_columns)
 
 print("\nNilai pengisi dari data latih:", params["fill_values"])
 print("Tanggal referensi:", params["reference_date"])
+print("Jumlah fitur:", len(feature_columns))
 print("Sisa missing value data latih:", int(X_train.isnull().sum().sum()))
 print("Sisa missing value data uji  :", int(X_test.isnull().sum().sum()))
 
 
-# Standarisasi (kolom dummy tidak ikut, supaya tetap 0/1)
+# Standardisasi (kolom dummy tidak ikut supaya tetap 0 dan 1)
 
-kolom_dummy = [c for c in feature_columns if c.startswith(tuple(f"{k}_" for k in KOLOM_KATEGORIKAL))]
+awalan_dummy = tuple(f"{k}_" for k in KOLOM_KATEGORIKAL)
+kolom_dummy = [c for c in feature_columns if c.startswith(awalan_dummy)]
 numeric_cols = [c for c in feature_columns if c not in kolom_dummy]
 
 scaler = StandardScaler()
@@ -183,11 +159,15 @@ X_train[numeric_cols] = scaler.fit_transform(X_train[numeric_cols])
 X_test[numeric_cols] = scaler.transform(X_test[numeric_cols])
 
 
-# Versi data latih dengan SMOTE untuk S2 dan S4
+# SMOTE, hanya untuk data latih S2 dan S4
 
-X_train_smote, y_train_smote = terapkan_smote(
-    X_train, y_train, gunakan_smote=True, kolom_biner=kolom_dummy
-)
+X_train_smote, y_train_smote = smote_manual(X_train, y_train, k=SMOTE_K_NEIGHBORS)
+
+print("\nDistribusi kelas data latih:")
+print(pd.DataFrame({
+    "Sebelum SMOTE": y_train.value_counts().sort_index(),
+    "Sesudah SMOTE": y_train_smote.value_counts().sort_index(),
+}))
 
 
 # Simpan hasil
@@ -207,8 +187,6 @@ params["numeric_cols"] = numeric_cols
 with open(DATA_DIR / "preprocessing_params.json", "w", encoding="utf-8") as f:
     json.dump(params, f, indent=2, ensure_ascii=False)
 
-print("\nPreprocessing selesai. Berkas tersimpan di folder Dataset:")
-print("  X/y_train_processed.csv : data latih tanpa SMOTE (S1, S3)")
-print("  X/y_train_smote.csv     : data latih dengan SMOTE (S2, S4)")
-print("  X/y_test_processed.csv  : data uji, dipakai keempat skenario")
-print("  scaler.pkl, preprocessing_params.json : artefak preprocessing")
+print("\nData latih tanpa SMOTE (S1, S3):", X_train.shape)
+print("Data latih dengan SMOTE (S2, S4):", X_train_smote.shape)
+print("Data uji (semua skenario)      :", X_test.shape)
