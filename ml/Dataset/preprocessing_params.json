@@ -1,0 +1,53 @@
+{
+  "fill_values": {
+    "gender": "Unknown",
+    "occupation": "Unknown",
+    "dependents": 0.0,
+    "city": 1020.0
+  },
+  "reference_date": "2019-12-31",
+  "fill_days_no_transaction": 395,
+  "feature_columns": [
+    "vintage",
+    "age",
+    "dependents",
+    "city",
+    "customer_nw_category",
+    "current_balance",
+    "previous_month_end_balance",
+    "average_monthly_balance_prevQ",
+    "average_monthly_balance_prevQ2",
+    "current_month_credit",
+    "previous_month_credit",
+    "current_month_debit",
+    "previous_month_debit",
+    "current_month_balance",
+    "previous_month_balance",
+    "days_since_last_transaction",
+    "gender_Male",
+    "gender_Unknown",
+    "occupation_company",
+    "occupation_retired",
+    "occupation_salaried",
+    "occupation_self_employed",
+    "occupation_student"
+  ],
+  "numeric_cols": [
+    "vintage",
+    "age",
+    "dependents",
+    "city",
+    "customer_nw_category",
+    "current_balance",
+    "previous_month_end_balance",
+    "average_monthly_balance_prevQ",
+    "average_monthly_balance_prevQ2",
+    "current_month_credit",
+    "previous_month_credit",
+    "current_month_debit",
+    "previous_month_debit",
+    "current_month_balance",
+    "previous_month_balance",
+    "days_since_last_transaction"
+  ]
+}

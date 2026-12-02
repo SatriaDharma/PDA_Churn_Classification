@@ -1,0 +1,59 @@
+{
+  "skenario": "S4",
+  "algoritma": "Random Forest",
+  "smote": true,
+  "konfigurasi": {
+    "criterion": "gini",
+    "n_estimators": 100,
+    "max_depth": null,
+    "max_features": "sqrt",
+    "bootstrap": true,
+    "random_state": 42
+  },
+  "ambang": 0.5,
+  "aturan_prediksi": "churn jika predict_proba kelas 1 >= 0.5",
+  "fitur": [
+    "vintage",
+    "age",
+    "dependents",
+    "city",
+    "customer_nw_category",
+    "current_balance",
+    "previous_month_end_balance",
+    "average_monthly_balance_prevQ",
+    "average_monthly_balance_prevQ2",
+    "current_month_credit",
+    "previous_month_credit",
+    "current_month_debit",
+    "previous_month_debit",
+    "current_month_balance",
+    "previous_month_balance",
+    "days_since_last_transaction",
+    "gender_Male",
+    "gender_Unknown",
+    "occupation_company",
+    "occupation_retired",
+    "occupation_salaried",
+    "occupation_self_employed",
+    "occupation_student"
+  ],
+  "metrik_data_uji": {
+    "accuracy": 0.821,
+    "precision": 0.513,
+    "recall": 0.661,
+    "f1": 0.577,
+    "roc_auc": 0.831
+  },
+  "confusion_matrix_data_uji": {
+    "TP": 695,
+    "FN": 357,
+    "FP": 661,
+    "TN": 3964
+  },
+  "f1_data_latih": 1.0,
+  "waktu_latih_detik": 10.012,
+  "alasan": [
+    "unggul atas S2 pada F1-score (0.577 vs 0.463)",
+    "unggul atas S3 pada F1-score (0.577 vs 0.535)"
+  ]
+}

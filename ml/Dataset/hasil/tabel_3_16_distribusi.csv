@@ -1,0 +1,4 @@
+Data,Kelas 0 (tidak churn),Kelas 1 (churn),Total
+"Data latih tanpa SMOTE (S1, S3)",18497,4208,22705
+"Data latih dengan SMOTE (S2, S4)",18497,18497,36994
+Data uji (semua skenario),4625,1052,5677
