@@ -1,0 +1,5 @@
+Skenario,TP,FN,FP,TN
+S1 - Logistic Regression tanpa SMOTE,59,993,29,4596
+S2 - Logistic Regression dengan SMOTE,718,334,1330,3295
+S3 - Random Forest tanpa SMOTE,451,601,183,4442
+S4 - Random Forest dengan SMOTE,695,357,661,3964

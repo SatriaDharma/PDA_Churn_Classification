@@ -1,0 +1,24 @@
+Fitur,Importance (MDI)
+current_balance,0.153
+current_month_debit,0.132
+previous_month_debit,0.092
+days_since_last_transaction,0.075
+current_month_balance,0.069
+average_monthly_balance_prevQ,0.063
+previous_month_credit,0.052
+previous_month_balance,0.051
+previous_month_end_balance,0.048
+current_month_credit,0.047
+average_monthly_balance_prevQ2,0.045
+vintage,0.043
+city,0.042
+age,0.042
+customer_nw_category,0.012
+dependents,0.010
+gender_Male,0.007
+occupation_self_employed,0.006
+occupation_salaried,0.005
+occupation_retired,0.002
+occupation_student,0.002
+gender_Unknown,0.002
+occupation_company,0.000

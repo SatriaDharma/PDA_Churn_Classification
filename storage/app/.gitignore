@@ -2,3 +2,7 @@
 !private/
 !public/
 !.gitignore
+# artefak notebook untuk seeder; model .pkl ada di ml/Dataset/hasil
+!artefak/
+!artefak/**
+artefak/model_terbaik.pkl

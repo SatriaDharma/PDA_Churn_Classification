@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
                 'algorithm' => $algo,
                 'hyperparameters' => $hp,
                 // Hanya model terbaik yang diekspor dari notebook sebagai berkas .pkl.
-                'model_path' => $code === 'S4' ? 'storage/app/artefak/model_terbaik.pkl' : null,
+                'model_path' => $code === 'S4' ? 'ml/Dataset/hasil/model_terbaik.pkl' : null,
                 'scenario' => $code,
                 'is_best' => $code === $best['skenario'],
                 'training_seconds' => $code === 'S4' ? $best['waktu_latih_detik'] : null,
