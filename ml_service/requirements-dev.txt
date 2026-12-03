@@ -1,0 +1,10 @@
+-r requirements.txt
+# pengujian
+pytest>=8.0
+httpx>=0.27
+# membangun dan menguji notebook
+nbformat>=5.9
+nbconvert>=7.16
+nbclient>=0.10
+ipykernel>=6.29
+matplotlib>=3.8

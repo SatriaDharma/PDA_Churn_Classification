@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+ml_service/storage/
+laravel/vendor/
+laravel/node_modules/
+laravel/storage/logs/*
+notebook/model_churn/

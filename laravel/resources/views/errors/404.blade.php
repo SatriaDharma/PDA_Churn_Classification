@@ -1,0 +1,2 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Halaman tidak ditemukan</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
+<body><main class="auth"><div class="auth-card"><h1>Halaman tidak ditemukan</h1><p class="sub">Alamat yang dibuka tidak tersedia.</p><p style="margin-top:20px"><a class="btn" href="{{ url('/') }}">Kembali</a></p></div></main></body></html>
